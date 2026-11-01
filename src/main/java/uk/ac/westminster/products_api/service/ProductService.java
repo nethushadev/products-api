@@ -2,6 +2,7 @@ package uk.ac.westminster.products_api.service;
 
 import org.springframework.stereotype.Service;
 import uk.ac.westminster.products_api.product.DigitalProduct;
+import uk.ac.westminster.products_api.product.Discountable;
 import uk.ac.westminster.products_api.product.PhysicalProduct;
 import uk.ac.westminster.products_api.product.Product;
 
@@ -57,10 +58,42 @@ public class ProductService {
                 .toList();
     }
 
+    public List<String> getAllSummaries() {
+        List<String> summaries = new ArrayList<>();
+        for (Product p : products) {
+            summaries.add(p.getSummary());
+//            p.applyDiscount(0.10);
+//            if (p instanceof Discountable d) {
+//                d.applyDiscount(0.10);
+//            }
+        }
+        return summaries;
+    }
+
+//    public ProductService() {
+//        products.add(new DigitalProduct(nextId++, "Clean Code (E-book)", 29.99,
+//                "/downloads/clean-code.pdf", 4.2));
+//        products.add(new PhysicalProduct(nextId++, "27-inch Monitor", 249.99,
+//                5.4, "61cm x 41cm x 18cm"));
+//    }
+
     public ProductService() {
-        products.add(new DigitalProduct(nextId++, "Clean Code (E-book)", 29.99,
-                "/downloads/clean-code.pdf", 4.2));
-        products.add(new PhysicalProduct(nextId++, "27-inch Monitor", 249.99,
-                5.4, "61cm x 41cm x 18cm"));
+        Product digitalProduct = new DigitalProduct(
+                nextId++,
+                "Clean Code (E-book)",
+                100.00,
+                "/downloads/clean-code.pdf",
+                4.2
+        );
+
+        Product physicalProduct = new PhysicalProduct(
+                nextId++,
+                "27-inch Monitor",
+                249.99,
+                5.4,
+                "61cm x 41cm x 18cm"
+        );
+        products.add(digitalProduct);
+        products.add(physicalProduct);
     }
 }
