@@ -1,99 +1,48 @@
 package uk.ac.westminster.products_api.service;
 
 import org.springframework.stereotype.Service;
-import uk.ac.westminster.products_api.product.DigitalProduct;
-import uk.ac.westminster.products_api.product.Discountable;
-import uk.ac.westminster.products_api.product.PhysicalProduct;
+import uk.ac.westminster.products_api.exception.ProductNotFoundException;
 import uk.ac.westminster.products_api.product.Product;
+import uk.ac.westminster.products_api.repository.ProductRepository;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
-    private List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
 
-    public List<Product> getAllProducts() {
-        return products;
+    private final ProductRepository repository;
+
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
 
-    public Optional<Product> getProductById(Long id) {
-        return products.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst();
+    public List<Product> getAllProducts() {
+        return repository.findAll();
+    }
+
+    public Product getProductById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product addProduct(Product product) {
-        product.setId(nextId++);
-        products.add(product);
-        return product;
+        return repository.save(product);
     }
 
     public void deleteProduct(Long id) {
-        products.removeIf(p -> p.getId().equals(id));
-    }
-
-
-    public List<Product> getProducts() {
-        return products;
-    }
-
-    public void setProducts(List<Product> products) {
-        this.products = products;
-    }
-
-    public Long getNextId() {
-        return nextId;
-    }
-
-    public void setNextId(Long nextId) {
-        this.nextId = nextId;
+        getProductById(id);
+        repository.delete(id);
     }
 
     public List<Product> findByName(String name) {
-        return products.stream()
+        return repository.findAll().stream()
                 .filter(p -> p.getName().contains(name))
                 .toList();
     }
 
     public List<String> getAllSummaries() {
-        List<String> summaries = new ArrayList<>();
-        for (Product p : products) {
-            summaries.add(p.getSummary());
-//            p.applyDiscount(0.10);
-//            if (p instanceof Discountable d) {
-//                d.applyDiscount(0.10);
-//            }
-        }
-        return summaries;
-    }
-
-//    public ProductService() {
-//        products.add(new DigitalProduct(nextId++, "Clean Code (E-book)", 29.99,
-//                "/downloads/clean-code.pdf", 4.2));
-//        products.add(new PhysicalProduct(nextId++, "27-inch Monitor", 249.99,
-//                5.4, "61cm x 41cm x 18cm"));
-//    }
-
-    public ProductService() {
-        Product digitalProduct = new DigitalProduct(
-                nextId++,
-                "Clean Code (E-book)",
-                100.00,
-                "/downloads/clean-code.pdf",
-                4.2
-        );
-
-        Product physicalProduct = new PhysicalProduct(
-                nextId++,
-                "27-inch Monitor",
-                249.99,
-                5.4,
-                "61cm x 41cm x 18cm"
-        );
-        products.add(digitalProduct);
-        products.add(physicalProduct);
+        return repository.findAll().stream()
+                .map(Product::getSummary)
+                .toList();
     }
 }
