@@ -4,7 +4,7 @@ package uk.ac.westminster.products_api.product;
 public class DigitalProduct extends Product implements Discountable {
     private String downloadUrl;
     private double fileSizeMB;
-    private double discountedPrice;
+    private double discountRate = 0;
 
     public DigitalProduct() {}
 
@@ -35,11 +35,14 @@ public class DigitalProduct extends Product implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
-        discountedPrice = getPrice() * (1 - rate);
+        if (rate < 0 || rate > 0.20) {
+            throw new IllegalArgumentException("Discount must be between 0 and 20%");
+        }
+        discountRate = rate;
     }
 
     @Override
     public double getDiscountedPrice() {
-        return discountedPrice;
+        return getPrice() * (1 - discountRate);
     }
 }
